@@ -344,6 +344,44 @@
   display: none !important;
 }
 
+      .analytics-consent .analytics-notice-details {
+      display: none;
+    }
+
+    @media (max-width: 700px) {
+      .analytics-consent[data-analytics-expanded="false"]:not([hidden]) {
+        align-items: center;
+        flex-direction: row;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 4px 8px;
+      }
+
+      .analytics-consent[data-analytics-expanded="false"] .analytics-notice-copy {
+        display: none;
+      }
+
+      .analytics-consent[data-analytics-expanded="false"] .analytics-notice-details {
+        display: inline-flex;
+        min-width: 0;
+        min-height: 44px;
+        align-items: center;
+        padding: 4px 6px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-size: 0.875rem;
+        text-align: left;
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+
+      .analytics-consent .analytics-consent-actions button {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
   </style>
 </head>
 
@@ -387,9 +425,10 @@
     <div id="statusBox" class="status">Ready...</div>
   </div>
 
-  <aside id="analyticsConsent" class="analytics-consent" role="dialog" aria-labelledby="analyticsConsentTitle" hidden>
-    <div>
-      <h2 id="analyticsConsentTitle">Cookie-less analytics</h2>
+  <aside id="analyticsConsent" class="analytics-consent" data-analytics-expanded="false" role="dialog" aria-labelledby="analyticsConsentTitle" hidden>
+    <button id="analyticsNoticeDetails" class="analytics-notice-details" type="button" aria-controls="analyticsNoticeCopy" aria-expanded="false" onclick="expandAnalyticsNotice()">Analytics information</button>
+    <div id="analyticsNoticeCopy" class="analytics-notice-copy">
+      <h2 id="analyticsConsentTitle" tabindex="-1">Cookie-less analytics</h2>
       <p>No analytics cookies are used. Only aggregate visit counts by hour, domain, and country are recorded for the administrator's understanding of traffic, not for any other purpose.</p>
     </div>
     <div class="analytics-consent-actions">
@@ -433,13 +472,25 @@
   <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
   <script>
+    function setAnalyticsNoticeExpanded(expanded) {
+      document.getElementById('analyticsConsent').dataset.analyticsExpanded = String(expanded);
+      document.getElementById('analyticsNoticeDetails').setAttribute('aria-expanded', String(expanded));
+    }
+
+    function expandAnalyticsNotice() {
+      setAnalyticsNoticeExpanded(true);
+      document.getElementById('analyticsConsentTitle').focus({ preventScroll: true });
+    }
+
     function openAnalyticsChoices() {
       const banner = document.getElementById('analyticsConsent');
       banner.hidden = false;
+      setAnalyticsNoticeExpanded(true);
     }
 
     function closeAnalyticsChoices() {
       document.getElementById('analyticsConsent').hidden = true;
+      setAnalyticsNoticeExpanded(false);
     }
 
     let synth = window.speechSynthesis;
